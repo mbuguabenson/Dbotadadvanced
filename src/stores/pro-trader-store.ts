@@ -1,5 +1,5 @@
 import { action, makeObservable, observable, reaction, runInAction } from 'mobx';
-import { ApiHelpers } from '@/external/bot-skeleton';
+import { ApiHelpers, api_base } from '@/external/bot-skeleton';
 import RootStore from './root-store';
 
 export type TProDigitStat = {
@@ -332,16 +332,106 @@ export default class ProTraderStore {
             current_stake = (balance * pct) / 100;
         }
 
-        // Simulation for now
-        setTimeout(() => {
-            const is_win = Math.random() > 0.45;
-            this.handleTradeResult(is_manual ? 'manual' : (bot as TProBot).id, is_win, current_stake);
-        }, 2000);
+        // Determine contract_type based on trade type
+        const contract_type = type || 'DIGITEVEN';
+
+        // Real trading via Deriv API
+        try {
+            if (!api_base.api) {
+                console.error('ProTrader: API not initialized');
+                return;
+            }
+
+            // Step 1: Get proposal
+            const proposal_response = await api_base.api.send({
+                proposal: 1,
+                amount: current_stake,
+                basis: 'stake',
+                contract_type,
+                currency: this.root_store.client.currency || 'USD',
+                duration: 1,
+                duration_unit: 't',
+                symbol: this.symbol,
+            });
+
+            if (proposal_response.error) {
+                console.error('ProTrader Proposal Error:', proposal_response.error);
+                if (!is_manual) {
+                    runInAction(() => {
+                        (bot as TProBot).status = 'Running';
+                        (bot as TProBot).last_action = `Error: ${proposal_response.error.message}`;
+                    });
+                }
+                return;
+            }
+
+            const proposal_id = proposal_response.proposal?.id;
+            if (!proposal_id) {
+                console.error('ProTrader: No proposal ID received');
+                return;
+            }
+
+            // Step 2: Buy the contract
+            const buy_response = await api_base.api.send({
+                buy: proposal_id,
+                price: current_stake,
+            });
+
+            if (buy_response.error) {
+                console.error('ProTrader Buy Error:', buy_response.error);
+                if (!is_manual) {
+                    runInAction(() => {
+                        (bot as TProBot).status = 'Running';
+                        (bot as TProBot).last_action = `Error: ${buy_response.error.message}`;
+                    });
+                }
+                return;
+            }
+
+            const contract_id = buy_response.buy?.contract_id;
+            console.log(`ProTrader: Contract purchased! ID: ${contract_id}`);
+
+            if (!is_manual) {
+                runInAction(() => {
+                    (bot as TProBot).last_action = `Contract ${contract_id} placed!`;
+                });
+            }
+
+            // Step 3: Monitor contract result via proposal_open_contract (already subscribed globally)
+            // The result will be handled by handleTradeResult when contract settles
+            // For now, we'll use a timeout to check the contract status
+            setTimeout(async () => {
+                try {
+                    const poc_response = await api_base.api?.send({
+                        proposal_open_contract: 1,
+                        contract_id,
+                    });
+
+                    if (poc_response?.proposal_open_contract) {
+                        const contract = poc_response.proposal_open_contract;
+                        const is_win = contract.status === 'won';
+                        const profit = contract.profit || 0;
+                        this.handleTradeResult(is_manual ? 'manual' : (bot as TProBot).id, is_win, current_stake, profit);
+                    }
+                } catch (e) {
+                    console.error('ProTrader: Error checking contract result', e);
+                }
+            }, 3000);
+
+        } catch (error) {
+            console.error('ProTrader execution error:', error);
+            if (!is_manual) {
+                runInAction(() => {
+                    (bot as TProBot).status = 'Running';
+                    (bot as TProBot).last_action = 'Trade failed';
+                });
+            }
+        }
     };
 
     @action
-    handleTradeResult = (id: string, is_win: boolean, stake_amount: number) => {
-        const profit = is_win ? stake_amount * 0.9 : -stake_amount;
+    handleTradeResult = (id: string, is_win: boolean, stake_amount: number, actual_profit?: number) => {
+        const profit = actual_profit !== undefined ? actual_profit : (is_win ? stake_amount * 0.9 : -stake_amount);
 
         runInAction(() => {
             this.session_profit += profit;

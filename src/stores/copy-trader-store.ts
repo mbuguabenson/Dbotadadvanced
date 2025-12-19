@@ -148,34 +148,72 @@ export default class CopyTraderStore {
 
         console.log('Detected source trade. Mirroring to target accounts...', contract);
 
-        this.target_accounts.forEach(target => {
+        this.target_accounts.forEach(async target => {
             if (target.status === 'Connected' && target.ws) {
                 const multiplier = this.is_mirroring_internal ? this.internal_multiplier : 1;
-                const stake = (parseFloat(contract.buy_price) || 1) * multiplier;
+                const original_stake = parseFloat(String(contract.buy_price)) || 1;
+                const stake = original_stake * multiplier;
 
-                const buy_request = {
-                    buy: 1,
-                    price: 1000,
-                    parameters: {
+                try {
+                    // Step 1: Get proposal on target account
+                    const proposal_request = {
+                        proposal: 1,
                         amount: stake,
                         basis: 'stake',
-                        contract_type: contract.contract_type as string,
-                        currency: target.currency,
-                        duration: (contract as any).duration || 1,
-                        duration_unit: (contract as any).duration_unit || 't',
-                        symbol: contract.underlying || (contract as any).symbol,
-                    },
-                };
+                        contract_type: contract.contract_type,
+                        currency: target.currency || 'USD',
+                        duration: 1,
+                        duration_unit: 't',
+                        symbol: contract.underlying,
+                    };
 
-                target.ws.send(JSON.stringify(buy_request));
+                    target.ws.send(JSON.stringify(proposal_request));
 
-                runInAction(() => {
-                    target.trades_count = (target.trades_count || 0) + 1;
-                });
+                    // Wait for proposal response
+                    const proposal_response = await new Promise<any>((resolve, reject) => {
+                        const handler = (event: MessageEvent) => {
+                            const data = JSON.parse(event.data);
+                            if (data.msg_type === 'proposal') {
+                                target.ws!.removeEventListener('message', handler);
+                                resolve(data);
+                            } else if (data.error) {
+                                target.ws!.removeEventListener('message', handler);
+                                reject(data.error);
+                            }
+                        };
+                        target.ws!.addEventListener('message', handler);
+                        setTimeout(() => reject(new Error('Proposal timeout')), 5000);
+                    });
 
-                console.log(
-                    `Sent mirror buy request to target account ${target.token.substring(0, 5)} with stake ${stake}...`
-                );
+                    if (proposal_response.error) {
+                        console.error('CopyTrader Proposal Error:', proposal_response.error);
+                        return;
+                    }
+
+                    const proposal_id = proposal_response.proposal?.id;
+                    if (!proposal_id) {
+                        console.error('CopyTrader: No proposal ID received for target');
+                        return;
+                    }
+
+                    // Step 2: Buy the contract on target account
+                    const buy_request = {
+                        buy: proposal_id,
+                        price: stake,
+                    };
+
+                    target.ws.send(JSON.stringify(buy_request));
+
+                    runInAction(() => {
+                        target.trades_count = (target.trades_count || 0) + 1;
+                    });
+
+                    console.log(
+                        `Sent mirror buy request to target account ${target.token.substring(0, 5)} with stake ${stake}...`
+                    );
+                } catch (error) {
+                    console.error('CopyTrader mirror error:', error);
+                }
             }
         });
     };
