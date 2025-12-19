@@ -36,6 +36,7 @@ import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
 const Tutorial = lazy(() => import('../tutorials'));
+const Bots = lazy(() => import('../bots'));
 const AutoTrader = lazy(() => import('../auto-trader'));
 const ProTrader = lazy(() => import('../pro-trader'));
 const CopyTrading = lazy(() => import('../copy-trader'));
@@ -70,7 +71,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial', 'auto_trader', 'pro_trader', 'copy_trading'];
+    const hash = ['dashboard', 'bots', 'bot_builder', 'chart', 'auto_trader', 'pro_trader', 'copy_trading', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -300,6 +301,23 @@ const AppWrapper = observer(() => {
                                 id='id-dbot-dashboard'
                             >
                                 <Dashboard handleTabChange={handleTabChange} />
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <LabelPairedChartMixedCaptionRegularIcon
+                                            height='24px'
+                                            width='24px'
+                                            fill='var(--text-general)'
+                                        />
+                                        <Localize i18n_default_text='Bots' />
+                                    </>
+                                }
+                                id='id-bots'
+                            >
+                                <Suspense fallback={<ChunkLoader message={localize('Loading bots...')} />}>
+                                    <Bots />
+                                </Suspense>
                             </div>
                             <div
                                 label={

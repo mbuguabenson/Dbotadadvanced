@@ -358,23 +358,102 @@ export default class AutoTraderStore {
 
         // Calculate current stake based on martingale logic
         const current_stake = this.stake;
-        // For now, let's just simulate the result based on the next last digit
-        // Real implementation would use api_base.api.send({ buy: ... })
 
-        setTimeout(() => {
-            // Simulate a result based on "randomness" biased by probabilities
-            // In a real scenario, this would be the actual contract outcome
-            const is_win = Math.random() > 0.45; // ~55% win rate simulation
-            this.handleTradeResult(bot.id, is_win, current_stake);
-        }, 3000);
+        // Determine contract type based on bot type
+        const contract_type = bot.type === 'Over' ? `DIGITOVER` : `DIGITUNDER`;
+        const barrier = bot.prediction.toString();
+
+        try {
+            // Access the API from api_base
+            const { api_base } = await import('@/external/bot-skeleton');
+
+            if (!api_base.api) {
+                console.error('AutoTrader: API not initialized');
+                bot.status = 'Running';
+                return;
+            }
+
+            // Step 1: Get proposal
+            const proposal_response = await api_base.api.send({
+                proposal: 1,
+                amount: current_stake,
+                basis: 'stake',
+                contract_type,
+                currency: this.root_store.client?.currency || 'USD',
+                duration: 1,
+                duration_unit: 't',
+                symbol: this.symbol,
+                barrier,
+            });
+
+            if (proposal_response.error) {
+                console.error('AutoTrader Proposal Error:', proposal_response.error);
+                runInAction(() => {
+                    bot.status = 'Running';
+                });
+                return;
+            }
+
+            const proposal_id = proposal_response.proposal?.id;
+            if (!proposal_id) {
+                console.error('AutoTrader: No proposal ID received');
+                bot.status = 'Running';
+                return;
+            }
+
+            // Step 2: Buy the contract
+            const buy_response = await api_base.api.send({
+                buy: proposal_id,
+                price: current_stake,
+            });
+
+            if (buy_response.error) {
+                console.error('AutoTrader Buy Error:', buy_response.error);
+                runInAction(() => {
+                    bot.status = 'Running';
+                });
+                return;
+            }
+
+            const contract_id = buy_response.buy?.contract_id;
+            console.log(`AutoTrader: Contract purchased! ID: ${contract_id}`);
+
+            // Step 3: Monitor contract result
+            setTimeout(async () => {
+                try {
+                    const poc_response = await api_base.api?.send({
+                        proposal_open_contract: 1,
+                        contract_id,
+                    });
+
+                    if (poc_response?.proposal_open_contract) {
+                        const contract = poc_response.proposal_open_contract;
+                        const is_win = contract.status === 'won';
+                        const profit = contract.profit || 0;
+                        this.handleTradeResult(bot.id, is_win, current_stake, profit);
+                    }
+                } catch (e) {
+                    console.error('AutoTrader: Error checking contract result', e);
+                    // Fallback to Running state
+                    runInAction(() => {
+                        bot.status = 'Running';
+                    });
+                }
+            }, 3000);
+        } catch (error) {
+            console.error('AutoTrader execution error:', error);
+            runInAction(() => {
+                bot.status = 'Running';
+            });
+        }
     };
 
     @action
-    handleTradeResult = (id: string, is_win: boolean, stake_amount: number) => {
+    handleTradeResult = (id: string, is_win: boolean, stake_amount: number, actual_profit?: number) => {
         const bot = this.bots.find(b => b.id === id);
         if (bot) {
             bot.trades++;
-            const profit = is_win ? stake_amount * 0.9 : -stake_amount; // 90% payout approx
+            const profit = actual_profit !== undefined ? actual_profit : is_win ? stake_amount * 0.9 : -stake_amount;
 
             runInAction(() => {
                 if (is_win) {
