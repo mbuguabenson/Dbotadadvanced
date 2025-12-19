@@ -1,0 +1,165 @@
+.manual-trader {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &__content {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 1.5rem;
+    }
+
+    .trade-card,
+    .info-card {
+        background: var(--general-section-2);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-normal);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+
+        h3 {
+            font-size: 0.9rem;
+            color: var(--text-general);
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+    }
+
+    .config-row {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .config-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+
+        label {
+            font-size: 0.8rem;
+            color: var(--text-general);
+        }
+
+        input,
+        select {
+            padding: 0.8rem;
+            background: var(--general-section-1);
+            color: var(--text-prominent);
+            border: 1px solid var(--border-normal);
+            border-radius: 4px;
+        }
+    }
+
+    .action-buttons,
+    .digit-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .btn-buy {
+        padding: 1.2rem;
+        font-size: 1rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #fff;
+
+        &:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+    }
+
+    .btn-rise {
+        background: #080;
+        box-shadow: 0 4px 15px rgb(0 136 0 / 30%);
+    }
+
+    .btn-fall {
+        background: #c00;
+        box-shadow: 0 4px 15px rgb(204 0 0 / 30%);
+    }
+
+    .btn-even {
+        background: #06c;
+        box-shadow: 0 4px 15px rgb(0 102 204 / 30%);
+    }
+
+    .btn-odd {
+        background: #80c;
+        box-shadow: 0 4px 15px rgb(136 0 204 / 30%);
+    }
+
+    .info-card {
+        .state-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border-normal);
+            font-size: 0.9rem;
+
+            .value {
+                font-weight: bold;
+                font-family: monospace;
+            }
+        }
+
+        .digit-badge {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            background: var(--general-section-3);
+            font-weight: bold;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.8rem;
+            color: #0f8;
+            margin-top: auto;
+
+            .pulse {
+                width: 8px;
+                height: 8px;
+                background: #0f8;
+                border-radius: 50%;
+                box-shadow: 0 0 10px #0f8;
+                animation: pulse 2s infinite;
+            }
+        }
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgb(0 255 136 / 70%);
+    }
+
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgb(0 255 136 / 0%);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgb(0 255 136 / 0%);
+    }
+}

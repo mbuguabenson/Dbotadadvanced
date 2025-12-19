@@ -12,6 +12,7 @@ import {
     DerivLightBotBuilderIcon,
     DerivLightGoogleDriveIcon,
     DerivLightLocalDeviceIcon,
+    DerivLightMigrateStrategyIcon,
     DerivLightMyComputerIcon,
     DerivLightQuickStrategyIcon,
 } from '@deriv/quill-icons/Illustration';
@@ -109,6 +110,14 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                     subform_source: 'dashboard',
                     subform_name: 'quick_strategy',
                 });
+            },
+        },
+        {
+            id: 'auto-trader',
+            icon: <DerivLightMigrateStrategyIcon height='48px' width='48px' />,
+            content: <Localize i18n_default_text='Auto trader' />,
+            callback: () => {
+                setActiveTab(DBOT_TABS.AUTO_TRADER);
             },
         },
     ];

@@ -273,6 +273,11 @@ export default class AppStore {
                     ApiHelpers.setInstance(this.api_helpers_store);
                 }
 
+                this.api_helpers_store = {
+                    ...this.api_helpers_store,
+                    ticks_service: ApiHelpers.instance.ticks_service,
+                };
+
                 this.showDigitalOptionsMaltainvestError();
 
                 const active_symbols = ApiHelpers?.instance?.active_symbols;

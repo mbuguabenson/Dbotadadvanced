@@ -1,8 +1,10 @@
 import AppStore from './app-store';
+import AutoTraderStore from './auto-trader-store';
 import BlocklyStore from './blockly-store';
 import ChartStore from './chart-store';
 import ClientStore from './client-store';
 import CommonStore from './common-store';
+import CopyTraderStore from './copy-trader-store';
 import DashboardStore from './dashboard-store';
 import DataCollectionStore from './data-collection-store';
 import FlyoutHelpStore from './flyout-help-store';
@@ -10,6 +12,7 @@ import FlyoutStore from './flyout-store';
 import GoogleDriveStore from './google-drive-store';
 import JournalStore from './journal-store';
 import LoadModalStore from './load-modal-store';
+import ProTraderStore from './pro-trader-store';
 import QuickStrategyStore from './quick-strategy-store';
 import RunPanelStore from './run-panel-store';
 import SaveModalStore from './save-modal-store';
@@ -25,6 +28,9 @@ export default class RootStore {
     public dbot;
     public app: AppStore;
     public summary_card: SummaryCardStore;
+    public auto_trader: AutoTraderStore;
+    public pro_trader: ProTraderStore;
+    public copy_trader: CopyTraderStore;
     public flyout: FlyoutStore;
     public flyout_help: FlyoutHelpStore;
     public google_drive: GoogleDriveStore;
@@ -66,6 +72,9 @@ export default class RootStore {
 
         this.app = new AppStore(this, this.core);
         this.summary_card = new SummaryCardStore(this, this.core);
+        this.auto_trader = new AutoTraderStore(this);
+        this.pro_trader = new ProTraderStore(this);
+        this.copy_trader = new CopyTraderStore(this);
         this.flyout = new FlyoutStore(this);
         this.flyout_help = new FlyoutHelpStore(this);
         this.google_drive = new GoogleDriveStore(this);

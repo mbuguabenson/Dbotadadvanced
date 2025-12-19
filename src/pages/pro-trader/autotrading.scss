@@ -1,0 +1,279 @@
+.autotrading {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--general-section-2);
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-normal);
+    }
+
+    .session-info {
+        .info-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+
+            .label {
+                font-size: 0.8rem;
+                color: var(--text-general);
+            }
+
+            .value {
+                font-size: 1.4rem;
+                font-weight: 800;
+
+                &.win {
+                    color: #0f8;
+                    text-shadow: 0 0 10px rgb(0 255 136 / 30%);
+                }
+
+                &.loss {
+                    color: #f44;
+                }
+            }
+        }
+    }
+
+    .global-actions {
+        display: flex;
+        gap: 1rem;
+
+        button {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-bot {
+            background: var(--brand-red-coral);
+            color: #fff;
+            box-shadow: 0 4px 15px rgb(255 68 68 / 30%);
+        }
+
+        .btn-stop-all {
+            background: #333;
+            color: #fff;
+        }
+    }
+
+    &__bots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .bot-card {
+        background: var(--general-section-2);
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 1px solid var(--border-normal);
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        &:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-red-coral);
+            box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+        }
+
+        &.status-running {
+            border-color: #0f8;
+            box-shadow: 0 0 20px rgb(0 255 136 / 10%);
+        }
+
+        &.status-analysing {
+            border-color: #0bf;
+        }
+
+        &.status-waiting {
+            border-color: #fa0;
+        }
+
+        .bot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            .title-section {
+                display: flex;
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .bot-name {
+                font-weight: 800;
+                color: var(--text-prominent);
+                font-size: 1.1rem;
+            }
+
+            .status-pill {
+                font-size: 0.65rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                padding: 0.2rem 0.6rem;
+                background: var(--general-section-3);
+                border-radius: 10px;
+                width: fit-content;
+
+                &.running {
+                    color: #0f8;
+                }
+
+                &.analysing {
+                    color: #0bf;
+                }
+            }
+
+            .btn-close {
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--text-general);
+                cursor: pointer;
+                padding: 0;
+                line-height: 1;
+            }
+        }
+
+        .bot-config {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            background: var(--general-section-1);
+            padding: 1rem;
+            border-radius: 12px;
+
+            .config-item {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+
+                label {
+                    font-size: 0.7rem;
+                    color: var(--text-general);
+                    text-transform: uppercase;
+                }
+
+                select,
+                input {
+                    background: var(--general-section-2);
+                    border: 1px solid var(--border-normal);
+                    color: var(--text-prominent);
+                    padding: 0.5rem;
+                    border-radius: 6px;
+                    font-size: 0.8rem;
+                }
+            }
+        }
+
+        .bot-analysis {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0 0.5rem;
+
+            .analysis-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.8rem;
+
+                .val {
+                    font-weight: bold;
+                    font-family: monospace;
+                }
+
+                .even {
+                    color: #0fc;
+                }
+
+                .odd {
+                    color: #f44;
+                }
+            }
+        }
+
+        .bot-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+
+            .footer-stats {
+                display: flex;
+                gap: 1rem;
+                font-size: 0.8rem;
+                font-family: monospace;
+
+                .win {
+                    color: #0f8;
+                }
+
+                .loss {
+                    color: #f44;
+                }
+            }
+
+            .btn-start {
+                background: #080;
+                color: #fff;
+                padding: 0.6rem 2rem;
+                border-radius: 6px;
+                border: none;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .btn-stop {
+                background: #555;
+                color: #fff;
+                padding: 0.6rem 2rem;
+                border-radius: 6px;
+                border: none;
+                font-weight: bold;
+                cursor: pointer;
+            }
+        }
+
+        .bot-log {
+            font-size: 0.7rem;
+            color: var(--text-general);
+            font-style: italic;
+            border-top: 1px solid var(--border-normal);
+            padding-top: 0.8rem;
+        }
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        padding: 5rem;
+        text-align: center;
+        background: var(--general-section-2);
+        border-radius: 20px;
+        border: 2px dashed var(--border-normal);
+        color: var(--text-general);
+
+        .btn-add-large {
+            margin-top: 2rem;
+            padding: 1.2rem 3rem;
+            background: var(--brand-red-coral);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgb(255 68 68 / 30%);
+        }
+    }
+}

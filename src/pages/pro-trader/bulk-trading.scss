@@ -1,0 +1,97 @@
+.bulk-trading {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &__content {
+        background: var(--general-section-2);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-normal);
+    }
+
+    .bulk-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+
+        h3 {
+            font-size: 1rem;
+            color: var(--text-prominent);
+            margin: 0;
+        }
+
+        .btn-execute-all {
+            padding: 1rem 2rem;
+            background: var(--brand-red-coral);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgb(255 68 68 / 20%);
+        }
+    }
+
+    .bulk-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-general);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-normal);
+        }
+
+        td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid var(--border-normal);
+            font-size: 0.9rem;
+
+            &.price {
+                font-family: monospace;
+                color: var(--brand-red-coral);
+            }
+        }
+
+        .digit-circle {
+            width: 24px;
+            height: 24px;
+            background: var(--general-section-3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .mini-dist {
+            width: 100px;
+            height: 6px;
+            background: var(--general-section-1);
+            border-radius: 3px;
+            overflow: hidden;
+
+            .bar {
+                height: 100%;
+                background: var(--brand-red-coral);
+            }
+        }
+
+        .btn-buy-mini {
+            padding: 0.5rem 1.2rem;
+            background: #080;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.7rem;
+        }
+    }
+}
